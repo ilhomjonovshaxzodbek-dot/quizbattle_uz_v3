@@ -1,0 +1,81 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Web qismini yig'ish
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+        run: |
+          test -n "$VITE_API_URL" || { echo "Repo Variables ichida API_URL yo'q"; exit 1; }
+          npm ci
+          npm run build
+          npx cap add android
+          pip install pillow
+          python3 scripts/android-setup.py
+          npx cap sync android
+
+      - name: Keystore (bor bo'lsa)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: APK yig'ish
+        working-directory: frontend/android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_PATH" ]; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
+
+      - name: APK nomini tayyorlash
+        run: |
+          mkdir -p out
+          f=$(find android/app/build/outputs/apk -name "*.apk" | head -n1)
+          cp "$f" out/quizbattle.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quizbattle-apk
+          path: frontend/out/quizbattle.apk
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Quiz Battle UZ (so'nggi versiya)
+          files: frontend/out/quizbattle.apk
