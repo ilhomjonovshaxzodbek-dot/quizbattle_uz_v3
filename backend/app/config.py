@@ -53,7 +53,7 @@ def get_settings() -> Settings:
     cors = tuple(o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip())
     return Settings(
         app_env=env,
-        database_url=os.environ.get("DATABASE_URL", "sqlite:///./dev.db"),
+        database_url=os.environ.get("DATABASE_URL", "sqlite:///./dev.db").replace("postgres://", "postgresql+psycopg://", 1).replace("postgresql://", "postgresql+psycopg://", 1),
         bot_token=bot_token,
         app_secret=app_secret,
         init_data_max_age=int(os.environ.get("INIT_DATA_MAX_AGE", "3600")),
