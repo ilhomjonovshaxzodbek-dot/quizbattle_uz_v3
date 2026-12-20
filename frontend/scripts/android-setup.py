@@ -27,8 +27,9 @@ bg_xml.write_text(re.sub(r"#[0-9A-Fa-f]{6}", "#4B2E83", bg_xml.read_text()))
 
 g = Path("android/app/build.gradle")
 s = g.read_text()
-s = s.replace('versionCode 1', 'versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()')
-s = s.replace('versionName "1.0"', 'versionName (System.getenv("VERSION_NAME") ?: "1.0")')
+assert "versionCode 1" in s and 'versionName "1.0"' in s, "build.gradle shabloni o'zgargan"
+s = s.replace('versionCode 1', 'versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")')
+s = s.replace('versionName "1.0"', 'versionName System.getenv("VERSION_NAME") ?: "1.0"')
 s = s.replace("    buildTypes {\n        release {", '''    signingConfigs {
         release {
             if (System.getenv("KEYSTORE_PATH")) {
