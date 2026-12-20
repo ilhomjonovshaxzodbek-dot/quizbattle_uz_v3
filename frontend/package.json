@@ -1,0 +1,29 @@
+{
+  "name": "quizbattle-uz-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "cap:sync": "vite build && cap sync android"
+  },
+  "dependencies": {
+    "lottie-react": "^3.1.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/browser": "^6.0.3",
+    "@capacitor/app": "^6.0.2"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "typescript": "5.6.3",
+    "vite": "5.4.11",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

@@ -1,0 +1,36 @@
+/*
+  ASOSIY RANGLAR (Lavender + Tropical Aqua) — faqat shu yerda o'zgartiriladi.
+  Lavender: #4B2E83 #6C44D9 #9671F6 #BCA6FF #DDD0FF #F5F2FF
+  Aqua:     #004D4D #007E7A #00B3A6 #34DCC7 #A6F4EA #E8FFFB
+*/
+:root {
+  --brand: #6c44d9;
+  --brand-2: #9671f6;
+  --brand-deep: #4b2e83;
+  --accent: #00b3a6;
+  --accent-soft: #a6f4ea;
+
+  --bg: #f5f2ff;
+  --card: #ffffff;
+  --text: #1a1238;
+  --muted: #6a6585;
+  --line: #ddd0ff;
+
+  --primary: var(--brand);
+  --primary-2: var(--brand-2);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #9671f6;
+    --brand-2: #bca6ff;
+    --accent: #34dcc7;
+    --bg: #0e0a26;
+    --card: #1a1440;
+    --text: #f5f2ff;
+    --muted: #a9a0d0;
+    --line: #2f2766;
+  }
+}

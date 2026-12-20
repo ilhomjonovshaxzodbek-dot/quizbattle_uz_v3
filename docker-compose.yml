@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quizbattle
+      POSTGRES_USER: quizbattle
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizbattle"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports: ["127.0.0.1:8000:8000"]   # HTTPS-proksi (Caddy) orqali api.domen.uz ga chiqaring
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      APP_SECRET: ${APP_SECRET:?задайте APP_SECRET в .env}
+      BOT_TOKEN: ${BOT_TOKEN:?задайте BOT_TOKEN в .env}
+      DATABASE_URL: postgresql+psycopg://quizbattle:${POSTGRES_PASSWORD}@db:5432/quizbattle
+      CORS_ORIGINS: https://localhost,capacitor://localhost
+      ALLOW_UNVERIFIED_CONTENT: ${ALLOW_UNVERIFIED_CONTENT:-false}
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET:?BOT_INTERNAL_SECRET (kamida 16 belgi) kerak}
+      BOT_USERNAME: ${BOT_USERNAME:?BOT_USERNAME kerak (@siz)}
+      ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-}
+
+  bot:
+    build: ./bot
+    restart: unless-stopped
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN}
+      APP_DOWNLOAD_URL: ${APP_DOWNLOAD_URL:?APK havolasi kerak}
+      BACKEND_URL: http://backend:8000
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET}
+    depends_on: [backend]
+
+volumes:
+  pgdata:

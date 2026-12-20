@@ -1,0 +1,7 @@
+{
+  "appId": "uz.quizbattle.app",
+  "appName": "Quiz Battle UZ",
+  "webDir": "dist",
+  "backgroundColor": "#0e0a26",
+  "server": { "androidScheme": "https" }
+}
