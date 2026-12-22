@@ -60,8 +60,8 @@ jobs:
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
-          if [ -n "$KEYSTORE_PATH" ]; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
-
+          if [ -n "$KEYSTORE_PATH" ]; then TASK=assembleRelease; else TASK=assembleDebug; fi
+          for i in 1 2 3; do ./gradlew $TASK && break; echo "Urinish $i muvaffaqiyatsiz, 60 soniya kutamiz"; sleep 60; [ $i -eq 3 ] && exit 1; done
       - name: APK nomini tayyorlash
         run: |
           mkdir -p out
