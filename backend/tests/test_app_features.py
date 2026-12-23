@@ -125,3 +125,13 @@ def test_payment_idempotent_and_amount_checked(env):
     assert env.post("/api/v1/internal/bot/payment-done", headers=BOT, json=body).json()["granted"] is True
     assert env.post("/api/v1/internal/bot/payment-done", headers=BOT, json=body).json()["granted"] is False
     assert env.get("/api/v1/me", headers=hdr(tok)).json()["is_premium"] is True
+
+
+def test_season_mode_setting_validated(env):
+    tok = make_admin(env)
+    assert env.get("/api/v1/config").json()["settings"]["season_mode"] == "auto"
+    r = env.put("/api/v1/admin/settings", headers=hdr(tok), json={"season_mode": "summer"})
+    assert r.json()["season_mode"] == "summer"
+    assert env.get("/api/v1/config").json()["settings"]["season_mode"] == "summer"
+    r = env.put("/api/v1/admin/settings", headers=hdr(tok), json={"season_mode": "<script>"})
+    assert r.json()["season_mode"] == "auto"  # noto'g'ri qiymat avtomatik rejimga qaytadi

@@ -297,7 +297,7 @@ const SL: Record<string, string> = {
   premium_enabled: "Premium yoqilgan", duels_enabled: "Duellar yoqilgan", dictionary_enabled: "Lug'at yoqilgan",
   maintenance: "Texnik ishlar rejimi", maintenance_text: "Texnik ishlar matni", app_download_url: "Ilova yuklab olish havolasi (APK/do'kon)",
   app_install_prompt: "«Ilovani yuklab oling» tavsiyasini ko'rsatish", app_version: "Ilova versiyasi",
-  min_app_version: "Minimal versiya", support_link: "Yordam havolasi", yandex_partner_note: "Eslatma (Yandex hisobi va h.k.)",
+  min_app_version: "Minimal versiya", season_mode: "Fasl (auto = sanaga qarab)", support_link: "Yordam havolasi", yandex_partner_note: "Eslatma (Yandex hisobi va h.k.)",
 };
 function Settings({ say }: { say: (t: string) => void }) {
   const [s, setS] = useState<Record<string, any> | null>(null);
@@ -307,7 +307,8 @@ function Settings({ say }: { say: (t: string) => void }) {
     <section><h2>Sozlamalar</h2>
       <div className="adm-card"><div className="adm-form">{Object.keys(SL).map((k) => (
         <label key={k}><span>{SL[k]}</span>
-          {typeof s[k] === "boolean" ? <input type="checkbox" checked={s[k]} onChange={(e) => setS({ ...s, [k]: e.target.checked })} />
+          {k === "season_mode" ? <select value={s[k] ?? "auto"} onChange={(e) => setS({ ...s, [k]: e.target.value })}>{["auto", "winter", "spring", "summer", "autumn", "none"].map((o) => <option key={o}>{o}</option>)}</select>
+            : typeof s[k] === "boolean" ? <input type="checkbox" checked={s[k]} onChange={(e) => setS({ ...s, [k]: e.target.checked })} />
             : <input type={typeof s[k] === "number" ? "number" : "text"} value={s[k] ?? ""} onChange={(e) => setS({ ...s, [k]: typeof s[k] === "number" ? Number(e.target.value) : e.target.value })} />}
         </label>))}</div>
         <button className="btn" onClick={async () => { try { setS(await A("PUT", "/settings", s)); say("Saqlandi"); } catch (e) { say(msg(e)); } }}>Saqlash</button></div>

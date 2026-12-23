@@ -56,6 +56,7 @@ export interface PublicConfig {
     min_app_version: string;
     support_link: string;
     free_daily_sessions: number;
+    season_mode: string;
   };
   ads: AdConfig[];
   plans: Plan[];

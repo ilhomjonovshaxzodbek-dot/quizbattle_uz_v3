@@ -24,6 +24,7 @@ import { InstallCard } from "./Install";
 import { LoginGate } from "./LoginGate";
 import { PremiumScreen } from "./Premium";
 import { u } from "./ui";
+import { SeasonDecor, SeasonSticker, seasonText, useSeason } from "./season";
 
 const Admin = lazy(() => import("./admin/Admin"));
 
@@ -357,6 +358,7 @@ export default function App() {
 
 function AppCore({ onConfig }: { onConfig: (c: PublicConfig) => void }) {
   const cfg = useConfig();
+  const season = useSeason();
   const [adminMode, setAdminMode] = useState(window.location.hash.startsWith("#/admin"));
   const savedLang = (localStorage.getItem(LANG_STORAGE_KEY) as AppLang | null) || "uz";
 
@@ -477,7 +479,7 @@ function AppCore({ onConfig }: { onConfig: (c: PublicConfig) => void }) {
     return (
       <Shell>
         <Center>
-          <AnimatedSticker glyph="❄️" variant="float" size="lg" />
+          <SeasonSticker season={season} variant="float" size="lg" />
           <p>{error}</p>
           <button className="btn" onClick={boot}>
             {tr("retry")}
@@ -499,7 +501,7 @@ function AppCore({ onConfig }: { onConfig: (c: PublicConfig) => void }) {
     return (
       <Shell>
         <Center>
-          <AnimatedSticker glyph="🎄" variant="pulse" size="lg" />
+          <SeasonSticker season={season} variant="pulse" size="lg" />
           <div className="spinner" />
           <p>{tr("loading")}</p>
         </Center>
@@ -738,9 +740,10 @@ function AppCore({ onConfig }: { onConfig: (c: PublicConfig) => void }) {
 }
 
 function Shell({ children, nav }: { children: React.ReactNode; nav?: React.ReactNode }) {
+  const season = useSeason();
   return (
-    <div className="app winter-theme">
-      <WinterTopDecor />
+    <div className="app winter-theme" data-season={season}>
+      {season === "winter" ? <WinterTopDecor /> : season === "none" ? null : <SeasonDecor season={season} />}
       <main className="main">{children}</main>
       {nav}
     </div>
@@ -760,6 +763,7 @@ function Onboarding({
   lang: AppLang;
   onDone: (fullName: string, grade: number, avatar: string) => void;
 }) {
+  const season = useSeason();
   const initialName = me.display_name && !me.display_name.startsWith("@") ? me.display_name : "";
   const [fullName, setFullName] = useState(initialName);
   const [grade, setGrade] = useState<number | null>(me.grade ?? null);
@@ -771,17 +775,9 @@ function Onboarding({
   return (
     <div className="stack onboarding-card">
       <div className="hero-banner winter-glow">
-        <AnimatedSticker glyph="🎄" variant="pop" size="lg" />
+        <SeasonSticker season={season} variant="pop" size="lg" />
         <div>
-          <span className="winter-pill">
-            ❄️{" "}
-            {trByLang(lang, {
-              uz: "Qishki Aqllar Jangi",
-              ru: "Зимний турнир",
-              en: "Winter Quiz Battle",
-              ko: "윈터 퀴즈 배틀",
-            })}
-          </span>
+          <span className="winter-pill">{seasonText(season, "banner", lang)}</span>
           <h1>Aqllar Jangi</h1>
           <p className="muted">
             {trByLang(lang, {
@@ -871,6 +867,7 @@ function Home({
   onOpenPremium: () => void;
 }) {
   const cfg = useConfig();
+  const season = useSeason();
   const [subjects, setSubjects] = useState<Subject[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -895,15 +892,7 @@ function Home({
               <b>
                 {t(lang, "hello")}, {me.display_name}!
               </b>
-              <div className="winter-tag">
-                ❄️{" "}
-                {trByLang(lang, {
-                  uz: "Qishki mavsum",
-                  ru: "Зимний сезон",
-                  en: "Winter season",
-                  ko: "윈터 시즌",
-                })}
-              </div>
+              <div className="winter-tag">{seasonText(season, "tag", lang)}</div>
             </div>
           </div>
           <span className="pill-badge">
@@ -945,7 +934,7 @@ function Home({
       ) : null}
 
       <button className="btn winter-btn" disabled={!first} onClick={() => first && onPick(first)}>
-        <AnimatedSticker glyph="❄️" variant="spin" size="sm" />
+        <SeasonSticker season={season} variant="spin" size="sm" />
         <span>{t(lang, "start")}</span>
       </button>
 
@@ -1803,7 +1792,7 @@ function DuelResultScreen({
     <div className="stack">
       <div className="card center-text winter-glow">
         <AnimatedSticker
-          glyph={won ? "🏆" : duel.is_draw ? "🤝" : "❄️"}
+          glyph={won ? "🏆" : duel.is_draw ? "🤝" : "🎯"}
           variant="pop"
           size="lg"
         />
@@ -1978,6 +1967,7 @@ function Profile({
   onOpenAdmin: () => void;
   onLogout: () => void;
 }) {
+  const season = useSeason();
   return (
     <div className="stack">
       <div className="row gap-sm">

@@ -10,6 +10,8 @@
   --no: #d64545;
   --line: #e4e0f0;
   --winter-frost: rgba(125, 211, 252, 0.22);
+  --season-glow: #38bdf8;
+  --season-ink: #0284c7;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +24,7 @@
     --primary-2: #a58bff;
     --line: #35314a;
     --winter-frost: rgba(56, 189, 248, 0.14);
+    --season-ink: #7dd3fc;
   }
 }
 
@@ -170,7 +173,7 @@ h3 {
 
 .winter-glow {
   border-color: color-mix(in srgb, var(--primary-2) 45%, var(--line));
-  box-shadow: 0 8px 26px rgba(91, 47, 201, 0.12), 0 0 18px rgba(125, 211, 252, 0.16);
+  box-shadow: 0 8px 26px rgba(91, 47, 201, 0.12), 0 0 18px color-mix(in srgb, var(--season-glow) 18%, transparent);
 }
 
 .hero-banner {
@@ -182,7 +185,7 @@ h3 {
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--primary) 12%, var(--card)),
-    color-mix(in srgb, #38bdf8 10%, var(--card))
+    color-mix(in srgb, var(--season-glow) 12%, var(--card))
   );
   border: 1px solid color-mix(in srgb, var(--primary-2) 35%, var(--line));
 }
@@ -195,28 +198,16 @@ h3 {
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.16);
-  color: #0284c7;
+  background: color-mix(in srgb, var(--season-glow) 16%, transparent);
+  color: var(--season-ink);
   margin-bottom: 4px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .winter-pill {
-    color: #7dd3fc;
-  }
 }
 
 .winter-tag {
   font-size: 12px;
-  color: #0284c7;
+  color: var(--season-ink);
   font-weight: 600;
   margin-top: 2px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .winter-tag {
-    color: #7dd3fc;
-  }
 }
 
 .pill-badge {
@@ -894,6 +885,8 @@ h3 {
   .spinner,
   .garland-bulb,
   .snowflake,
+  .particle,
+  .sun,
   .anim-float-gentle,
   .anim-pulse-glow,
   .anim-spin-slow,
@@ -922,3 +915,24 @@ h3 {
 .plan-features { margin: 8px 0 12px; padding-left: 18px; }
 .login-gate { padding-top: 12vh; }
 .badge-premium { background: var(--accent); color: #04302d; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+
+/* ---------- Fasllar (data-season) ---------- */
+.season-ink { color: var(--season-ink); }
+.app[data-season="spring"] { --winter-frost: rgba(244, 114, 182, 0.18); --season-glow: #f472b6; --season-ink: #be185d; }
+.app[data-season="summer"] { --winter-frost: rgba(251, 191, 36, 0.20); --season-glow: #fbbf24; --season-ink: #b45309; }
+.app[data-season="autumn"] { --winter-frost: rgba(249, 115, 22, 0.16); --season-glow: #fb923c; --season-ink: #c2410c; }
+.app[data-season="none"] { --winter-frost: transparent; }
+@media (prefers-color-scheme: dark) {
+  .app[data-season="spring"] { --winter-frost: rgba(244, 114, 182, 0.12); --season-ink: #f9a8d4; }
+  .app[data-season="summer"] { --winter-frost: rgba(251, 191, 36, 0.12); --season-ink: #fcd34d; }
+  .app[data-season="autumn"] { --winter-frost: rgba(249, 115, 22, 0.12); --season-ink: #fdba74; }
+}
+
+.particle { position: absolute; top: -24px; width: var(--s); height: var(--s); opacity: 0.85; user-select: none; animation: snowFall linear infinite; }
+.particle.petal { height: calc(var(--s) * 1.45); background: var(--p-color); border-radius: 80% 0 80% 0; }
+.particle.leaf { background: var(--p-color); border-radius: 0 100% 0 100%; }
+.particle.glow { border-radius: 50%; background: radial-gradient(circle, #ffffff 0%, var(--p-color) 60%, transparent 100%); }
+
+.sun { position: absolute; top: -48px; right: -48px; width: 150px; height: 150px; border-radius: 50%;
+  background: radial-gradient(circle, #fef3c7 0%, #fbbf24 38%, rgba(251, 191, 36, 0) 70%); animation: sunPulse 6s ease-in-out infinite; }
+@keyframes sunPulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.12); opacity: 1; } }

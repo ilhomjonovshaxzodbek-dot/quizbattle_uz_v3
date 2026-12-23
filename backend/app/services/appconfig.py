@@ -22,11 +22,14 @@ DEFAULTS: dict = {
     "min_app_version": "1.0.0",
     "support_link": "",
     "yandex_partner_note": "",
+    "season_mode": "auto",           # auto | winter | spring | summer | autumn | none
 }
+
+SEASONS = ("auto", "winter", "spring", "summer", "autumn", "none")
 
 PUBLIC_KEYS = ("ads_enabled", "premium_enabled", "duels_enabled", "dictionary_enabled", "maintenance",
                "maintenance_text", "app_download_url", "app_install_prompt", "app_version",
-               "min_app_version", "support_link", "free_daily_sessions")
+               "min_app_version", "support_link", "free_daily_sessions", "season_mode")
 
 DEFAULT_PLANS = [
     dict(code="month", name_uz="Premium 1 oy", name_ru="Premium 1 месяц", days=30, price_stars=150,
@@ -61,6 +64,8 @@ def set_many(db: Session, values: dict) -> dict:
             value = max(0, int(value))
         else:
             value = str(value)[:300]
+        if key == "season_mode" and value not in SEASONS:
+            value = "auto"
         row = db.get(AppSetting, key)
         if row is None:
             db.add(AppSetting(key=key, value=value))
